@@ -1,0 +1,29 @@
+[project]
+name = "caffeine-bar"
+version = "0.1.0"
+description = "macOS status bar app to control caffeinate"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "rumps>=0.4.0",
+    "setuptools>=58.2.0",
+]
+
+[project.scripts]
+caffeine-bar = "caffeine_bar.cli:main"
+
+[build-system]
+requires = [
+    "setuptools>=42",
+    "wheel"
+]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["caffeine_bar"]
+
+[dependency-groups]
+bundle = [
+    "py2app>=0.28.10",
+]
