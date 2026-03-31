@@ -27,14 +27,16 @@ caffeine-bar --show-time
 make app
 ```
 
-This produces `dist/Caffeine Bar.app` via `py2app`. Copy it to `/Applications`:
+This produces `dist/Caffeine Bar.app` via `py2app` (alias mode, for local development). Copy it to `/Applications`:
 
 ```bash
 cp -r "dist/Caffeine Bar.app" /Applications/
 open "/Applications/Caffeine Bar.app"
 ```
 
-For a faster local-only dev build (alias mode, not portable):
+Alias mode is used by default here because standalone mode currently fails with the uv-managed CPython runtime (`zlib` is built-in and py2app expects a file-backed module).
+
+For a fast local dev build explicitly:
 
 ```bash
 make app-dev
@@ -46,8 +48,8 @@ make app-dev
 |---|---|
 | `--show-time` | Show live remaining time next to the icon in the status bar |
 
-> **Note:** to pass `--show-time` to the .app bundle, edit the `app_entry.py`
-> shim and hardcode `main(show_time=True)`, then rebuild.
+> **Note:** to force `--show-time` in the .app bundle, edit `app_entry.py` to
+> append `--show-time` to `sys.argv` before calling `main()`, then rebuild.
 
 ## Menu behaviour
 

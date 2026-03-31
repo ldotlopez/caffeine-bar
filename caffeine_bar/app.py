@@ -7,7 +7,7 @@ from .consts import DURATIONS, ICON_ON, ICON_OFF
 
 class CaffeineApp(rumps.App):
     def __init__(self, show_time: bool = False):
-        super().__init__(ICON_OFF)
+        super().__init__(ICON_OFF, quit_button=None)
         self._show_time = show_time
         self._proc: subprocess.Popen | None = None
         self._start_time: float | None = None
