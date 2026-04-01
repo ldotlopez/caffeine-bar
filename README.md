@@ -2,6 +2,8 @@
 
 A macOS status bar app to control `caffeinate` via a menu bar icon.
 
+⚠️ Written mostly via AI
+
 ## Requirements
 
 - macOS
