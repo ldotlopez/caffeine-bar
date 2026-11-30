@@ -2,12 +2,17 @@ LOGO_FILE := logo.png
 ICONSET_DIR := assets/CaffeineBar.iconset
 ICON_FILE := assets/CaffeineBar.icns
 
-.PHONY: app app-dev icon
+.PHONY: app app-dev icon install
 
 app: icon
 	uv run --group bundle python setup.py py2app -A
 
 app-dev: app
+
+install: app
+	rm -rf "/Applications/Caffeine Bar.app"
+	cp -R "dist/Caffeine Bar.app" /Applications/
+	open "/Applications/Caffeine Bar.app"
 
 icon: $(LOGO_FILE)
 	mkdir -p $(ICONSET_DIR)

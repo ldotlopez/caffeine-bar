@@ -1,6 +1,9 @@
 .DS_Store
+.venv/
 assets/
 build/
 caffeine_bar.egg-info/
 dist/
 logo-v1.png
+
+.vscode/
