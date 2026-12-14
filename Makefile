@@ -2,12 +2,10 @@ LOGO_FILE := logo.png
 ICONSET_DIR := assets/CaffeineBar.iconset
 ICON_FILE := assets/CaffeineBar.icns
 
-.PHONY: app app-dev icon
+.PHONY: app icon
 
 app: icon
-	uv run --group bundle python setup.py py2app -A
-
-app-dev: app
+	uv run --group bundle pyinstaller --noconfirm caffeine-bar.spec
 
 icon: $(LOGO_FILE)
 	mkdir -p $(ICONSET_DIR)

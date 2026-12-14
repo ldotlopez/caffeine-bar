@@ -26,8 +26,7 @@ include = ["caffeine_bar"]
 
 [dependency-groups]
 bundle = [
-    "py2app>=0.28.10",
-    "setuptools>=58.2.0",
+    "pyinstaller>=6.0",
 ]
 dev = [
     "ruff>=0.17.7",

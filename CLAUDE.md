@@ -12,11 +12,9 @@ All commands use [uv](https://docs.astral.sh/uv/). macOS only.
 uv run caffeine-bar              # run from source (icon only)
 uv run caffeine-bar --show-time  # live countdown next to the icon
 make icon                        # logo.png -> assets/CaffeineBar.icns (sips + iconutil)
-make app                         # icon + py2app alias build -> "dist/Caffeine Bar.app"
+make app                         # icon + PyInstaller build -> "dist/Caffeine Bar.app"
 uv run ruff check --fix && uv run ruff format   # lint + format
 ```
-
-`make app-dev` is the same as `make app`.
 
 ## Layout
 
@@ -32,9 +30,10 @@ uv run ruff check --fix && uv run ruff format   # lint + format
   "Show time in menu bar" item flips `show_time` and saves it.
 - `caffeine_bar/consts.py`: `DURATIONS` (label, seconds; `0` means no limit,
   so `-t` is left out) and the status icons `ICON_ON` ☕ and `ICON_OFF` 💤.
-- `app_entry.py`: py2app entry script that calls `cli.main()`.
-- `setup.py`: used only for py2app. Its options include `LSUIElement`, which
-  hides the Dock icon. Packaging metadata is in `pyproject.toml`.
+- `app_entry.py`: bundle entry script that calls `cli.main()`.
+- `caffeine-bar.spec`: PyInstaller spec. It reads the version from
+  `pyproject.toml` and sets `LSUIElement`, which hides the Dock icon.
+  PyInstaller is in the `bundle` dependency group.
 - `logo.png`: source for the app icon. `assets/`, `build/`, `dist/` and
   `*.egg-info/` are generated and gitignored.
 
@@ -62,12 +61,13 @@ callbacks directly.
 
 ## Gotchas
 
-- **py2app alias mode only.** `make app` builds with `-A` (alias mode). Alias
-  mode links back to this checkout and venv, so the bundle works only on this
-  machine. Standalone mode fails with uv-managed CPython: `zlib` is built in,
-  and py2app expects a module backed by a file. `setup.py` also subclasses
-  the py2app command to drop `install_requires`, which py2app 0.28 or later
-  rejects.
+- **Bundler choice.** py2app was dropped: its standalone mode fails with
+  uv-managed CPython (`zlib` is built in, py2app expects a file). py2app on
+  Homebrew Python works, but Homebrew's libraries require the build machine's
+  macOS version. PyInstaller on uv's Python gives a bundle for macOS 11+.
+  Check `vtool -show-build` (`minos`) on the bundle's binaries after changing
+  the build.
+- The bundle is arm64 only, because the uv Python it is built from is.
 - The .app can't take command-line flags; its options must live in the menu
   and `settings.json`.
 - `_seconds`, `_remaining_label` and `_bar_title` raise `RuntimeError` while
@@ -77,7 +77,6 @@ callbacks directly.
 
 ## Direction
 
-The goal is to distribute the app to other people. That needs a standalone
-.app that can be shared, which the py2app/uv issue above blocks today. The
-fix could be a different Python runtime for bundling or a different bundler.
-Keep this goal in mind when changing packaging.
+The goal is to distribute the app to other people. `make app` now builds a
+standalone .app. Still missing for a smooth download: Developer ID signing
+and notarization, and possibly an Intel or universal2 build.

@@ -29,20 +29,17 @@ caffeine-bar --show-time
 make app
 ```
 
-This produces `dist/Caffeine Bar.app` via `py2app` (alias mode, for local development). Copy it to `/Applications`:
+This produces a standalone `dist/Caffeine Bar.app` with PyInstaller. It runs on
+Apple Silicon Macs with macOS 11 or later. Copy it to `/Applications`:
 
 ```bash
 cp -r "dist/Caffeine Bar.app" /Applications/
 open "/Applications/Caffeine Bar.app"
 ```
 
-Alias mode is used by default here because standalone mode currently fails with the uv-managed CPython runtime (`zlib` is built-in and py2app expects a file-backed module).
-
-For a fast local dev build explicitly:
-
-```bash
-make app-dev
-```
+The bundle is not signed with a Developer ID or notarized, so macOS blocks it
+when it is downloaded from the internet. Right-click it and choose **Open** the
+first time.
 
 ## Options
 
