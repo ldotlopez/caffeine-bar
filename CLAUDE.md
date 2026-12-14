@@ -44,6 +44,10 @@ uv run pytest                    # tests (tests/)
 - `caffeine-bar.spec`: PyInstaller spec. It reads the version from
   `pyproject.toml` and sets `LSUIElement`, which hides the Dock icon.
   PyInstaller is in the `bundle` dependency group.
+- `docs/`: project website (static HTML/CSS, no build step), published with
+  GitHub Pages from `main`, folder `/docs`. `docs/screenshots/` are taken and
+  edited by hand by the user; don't regenerate or overwrite them.
+  `docs/logo.png` is a 256 px copy of `logo.png`.
 - `logo.png`: source for the app icon. `assets/`, `build/`, `dist/` and
   `*.egg-info/` are generated and gitignored.
 

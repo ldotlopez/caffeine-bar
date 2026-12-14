@@ -2,6 +2,8 @@
 
 A macOS status bar app to control `caffeinate` via a menu bar icon.
 
+Website: https://ldotlopez.github.io/caffeine-bar/
+
 ⚠️ Written mostly via AI
 
 ## Requirements

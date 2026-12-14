@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Caffeine Bar: keep your Mac awake from the menu bar</title>
+  <meta name="description" content="A small macOS menu bar app that keeps your Mac awake for 5 minutes, an hour or indefinitely, using the built-in caffeinate command.">
+  <link rel="icon" href="logo.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="hero">
+    <img class="logo" src="logo.png" alt="" width="128" height="128">
+    <h1>Caffeine Bar</h1>
+    <p class="tagline">Keep your Mac awake from the menu bar.</p>
+    <p class="actions">
+      <a class="button primary" href="https://github.com/ldotlopez/caffeine-bar/releases/latest">Download for macOS</a>
+      <a class="button" href="https://github.com/ldotlopez/caffeine-bar">Source on GitHub</a>
+    </p>
+    <p class="fineprint">Apple Silicon · macOS 11 or later · free and open source (GPL-3.0)</p>
+  </header>
+
+  <main>
+    <section class="intro">
+      <p>
+        Caffeine Bar puts a small icon in your menu bar. Click it, pick how
+        long, and your Mac won't sleep or dim the display until the time is
+        up. It uses macOS's own <code>caffeinate</code> command, so there is
+        nothing running in the background when you don't need it.
+      </p>
+    </section>
+
+    <section class="shots" aria-label="Screenshots">
+      <figure>
+        <img src="screenshots/idle-menu.png" width="189" height="233" alt="Caffeine Bar menu while idle: 5 min, 15 min, 30 min, 1 hour, Indefinitely, Show time in menu bar, Exit">
+        <figcaption>Idle (💤): pick a duration.</figcaption>
+      </figure>
+      <figure>
+        <img src="screenshots/active-menu.png" width="208" height="305" alt="Caffeine Bar menu while active: remaining time, durations to restart, Cancel, Show time in menu bar, Exit">
+        <figcaption>Active (☕): see the time left, switch duration or cancel.</figcaption>
+      </figure>
+      <figure>
+        <img src="screenshots/menu-bar.png" width="92" height="31" alt="Menu bar showing the coffee cup icon with the remaining time next to it">
+        <figcaption>Optional countdown next to the icon.</figcaption>
+      </figure>
+    </section>
+
+    <section>
+      <h2>Features</h2>
+      <ul class="features">
+        <li><strong>One click.</strong> 5 min, 15 min, 30 min, 1 hour or indefinitely.</li>
+        <li><strong>Live countdown.</strong> Turn on “Show time in menu bar” to see the time left; the choice is remembered.</li>
+        <li><strong>Change your mind.</strong> Pick another duration to restart, or cancel any time.</li>
+        <li><strong>Cleans up after itself.</strong> If the app quits or crashes, your Mac goes back to its normal sleep settings.</li>
+        <li><strong>Menu bar only.</strong> No Dock icon, no windows.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Install</h2>
+      <ol>
+        <li>Download the <code>.dmg</code> from the <a href="https://github.com/ldotlopez/caffeine-bar/releases/latest">latest release</a>.</li>
+        <li>Open it and drag <strong>Caffeine Bar</strong> to <strong>Applications</strong>.</li>
+        <li>
+          The app isn't notarized by Apple yet, so the first time, right-click
+          it in Applications and choose <strong>Open</strong>, then confirm.
+        </li>
+      </ol>
+
+      <h3>From source</h3>
+      <p>With <a href="https://docs.astral.sh/uv/">uv</a> installed:</p>
+      <pre><code>git clone https://github.com/ldotlopez/caffeine-bar.git
+cd caffeine-bar
+uv run caffeine-bar          # or: make app</code></pre>
+    </section>
+  </main>
+
+  <footer>
+    <p>
+      Caffeine Bar is free software under the
+      <a href="https://github.com/ldotlopez/caffeine-bar/blob/main/LICENSE">GPL-3.0</a>.
+      Written mostly with AI assistance.
+    </p>
+  </footer>
+</body>
+</html>
