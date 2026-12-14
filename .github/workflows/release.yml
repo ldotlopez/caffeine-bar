@@ -3,22 +3,36 @@ name: Release
 on:
   push:
     tags: ["v*"]
+  # Rebuild an existing tag and (re)upload its DMGs, e.g.
+  # gh workflow run release.yml -f tag=v1.1.0
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to build, e.g. v1.1.0"
+        required: true
+        type: string
 
 permissions:
   contents: write # create the release and upload the DMG
+
+env:
+  # The pushed tag, or the tag given to a manual run.
+  TAG: ${{ inputs.tag || github.ref_name }}
 
 jobs:
   dmg:
     runs-on: macos-latest # Apple Silicon
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ env.TAG }}
       - uses: astral-sh/setup-uv@v10.4.2 # no moving major tag upstream
 
       - name: Check tag matches project version
         run: |
           version=$(sed -n 's/^version = "\(.*\)"/\1/p' pyproject.toml)
-          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
-            echo "::error::Tag $GITHUB_REF_NAME does not match pyproject.toml version $version"
+          if [ "$TAG" != "v$version" ]; then
+            echo "::error::Tag $TAG does not match pyproject.toml version $version"
             exit 1
           fi
           echo "VERSION=$version" >> "$GITHUB_ENV"
@@ -34,8 +48,8 @@ jobs:
           # Same file under a fixed name, so the website can link to
           # releases/latest/download/Caffeine-Bar.dmg.
           cp "$dmg" dist/Caffeine-Bar.dmg
-          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" "$dmg" dist/Caffeine-Bar.dmg --clobber
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" "$dmg" dist/Caffeine-Bar.dmg --clobber
           else
-            gh release create "$GITHUB_REF_NAME" "$dmg" dist/Caffeine-Bar.dmg --title "$GITHUB_REF_NAME" --generate-notes
+            gh release create "$TAG" "$dmg" dist/Caffeine-Bar.dmg --title "$TAG" --verify-tag --generate-notes
           fi

@@ -92,6 +92,10 @@ callbacks (`_start`, `_tick`, `_cancel`, `_toggle_show_time`) directly.
    uploads it twice: `Caffeine-Bar-<version>.dmg` and `Caffeine-Bar.dmg`. The
    website's download button links to
    `releases/latest/download/Caffeine-Bar.dmg`, so keep that fixed name.
+3. To rebuild an existing tag (e.g. a failed or incomplete release), run
+   `gh workflow run release.yml -f tag=v<version>`. Uploads to
+   `uploads.github.com` are blocked from Claude Code's sandbox, so use this
+   instead of `gh release upload` from here.
 
 ## Gotchas
 
