@@ -1,6 +1,6 @@
 import sys
-from setuptools import setup
 
+from setuptools import setup
 
 APP = ["app_entry.py"]
 OPTIONS = {

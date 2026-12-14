@@ -17,7 +17,7 @@ class CaffeineApp(rumps.App):
         self._settings_path = settings_path
         self._proc: subprocess.Popen | None = None
         self._start_time: float | None = None
-        self._duration: int | None = None   # 0 = indefinite
+        self._duration: int | None = None  # 0 = indefinite
         self._time_item = rumps.MenuItem("")  # non-clickable label
         self._time_item.set_callback(None)
         self._rebuild_menu()
