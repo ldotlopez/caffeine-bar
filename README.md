@@ -48,21 +48,25 @@ make app-dev
 
 | Flag | Description |
 |---|---|
-| `--show-time` | Show live remaining time next to the icon in the status bar |
+| `--show-time` | Show live remaining time next to the icon in the status bar, for this run only |
 
-> **Note:** to force `--show-time` in the .app bundle, edit `app_entry.py` to
-> append `--show-time` to `sys.argv` before calling `main()`, then rebuild.
+The **Show time in menu bar** menu item turns the same display on or off and
+remembers the choice between launches, in
+`~/Library/Application Support/Caffeine Bar/settings.json`. Use it in the .app
+bundle, which can't take command-line flags.
 
 ## Menu behaviour
 
 **Idle (`💤`)** — click to pick a duration:
 - 5 min / 15 min / 30 min / 1 hour / Indefinitely
+- Show time in menu bar (checkbox)
 - Exit
 
 **Caffeinated (`☕`)** — click to see:
 - Static remaining time (non-clickable)
 - Duration overrides (restarts with new duration)
 - Cancel
+- Show time in menu bar (checkbox)
 - Exit
 
 ## License

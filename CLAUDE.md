@@ -20,10 +20,15 @@ make app                         # icon + py2app alias build -> "dist/Caffeine B
 ## Layout
 
 - `caffeine_bar/cli.py`: entry point (`caffeine-bar` script). Parses
-  `--show-time` and runs `CaffeineApp`.
+  `--show-time`, loads settings from
+  `~/Library/Application Support/Caffeine Bar/settings.json` and runs
+  `CaffeineApp`. The flag only overrides the setting for that run.
+- `caffeine_bar/settings.py`: `Settings` (frozen dataclass) with JSON
+  `load_settings`/`save_settings`. A missing or broken file gives defaults.
 - `caffeine_bar/app.py`: `CaffeineApp(rumps.App)`. It builds the menu, runs
   `caffeinate -d -i -s [-t N]` as a subprocess, and runs a 1 s `@rumps.timer`
-  tick that updates the title and notices when the process has exited.
+  tick that updates the title and notices when the process has exited. The
+  "Show time in menu bar" item flips `show_time` and saves it.
 - `caffeine_bar/consts.py`: `DURATIONS` (label, seconds; `0` means no limit,
   so `-t` is left out) and the status icons `ICON_ON` ☕ and `ICON_OFF` 💤.
 - `app_entry.py`: py2app entry script that calls `cli.main()`.
@@ -47,7 +52,9 @@ There are no tests, linter or formatter. To verify a change, run
 `uv run caffeine-bar`, use the menu (start, switch duration, cancel, exit)
 and check that the `caffeinate` process starts and stops as expected, with
 `pgrep -fl caffeinate`. If the change touches packaging, also run `make app`
-and open the bundle.
+and open the bundle. Settings changes can be tested without the GUI loop by
+building `CaffeineApp` with a scratch `settings_path` and calling its
+callbacks directly.
 
 ## Gotchas
 
@@ -57,8 +64,8 @@ and open the bundle.
   and py2app expects a module backed by a file. `setup.py` also subclasses
   the py2app command to drop `install_requires`, which py2app 0.28 or later
   rejects.
-- **No `--show-time` in the .app.** The bundle has no way to pass flags. The
-  only workaround is to edit `app_entry.py` to append the flag to `sys.argv`.
+- The .app can't take command-line flags; its options must live in the menu
+  and `settings.json`.
 - `_seconds`, `_remaining_label` and `_bar_title` raise `RuntimeError` while
   the app is idle. Call them only while `is_running` is true.
 - `caffeinate` runs with `-w <app pid>`, so it exits when the app dies. Keep

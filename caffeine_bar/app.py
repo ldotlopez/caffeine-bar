@@ -1,16 +1,20 @@
 import os
 import subprocess
 import time
+from dataclasses import replace
+from pathlib import Path
 
 import rumps
 
 from .consts import DURATIONS, ICON_OFF, ICON_ON
+from .settings import Settings, save_settings
 
 
 class CaffeineApp(rumps.App):
-    def __init__(self, show_time: bool = False):
+    def __init__(self, settings: Settings, settings_path: Path) -> None:
         super().__init__(ICON_OFF, quit_button=None)
-        self._show_time = show_time
+        self._settings = settings
+        self._settings_path = settings_path
         self._proc: subprocess.Popen | None = None
         self._start_time: float | None = None
         self._duration: int | None = None   # 0 = indefinite
@@ -42,8 +46,8 @@ class CaffeineApp(rumps.App):
         return f"⏱ {self._fmt(self._seconds())} remaining"
 
     def _bar_title(self) -> str:
-        """Status bar title: icon only, or icon + live countdown if --show-time."""
-        if not self._show_time:
+        """Status bar title: icon only, or icon + live time if show_time is on."""
+        if not self._settings.show_time:
             return ICON_ON
         if self._duration == 0:
             return f"{ICON_ON} ∞ {self._fmt(self._seconds())}"
@@ -80,6 +84,11 @@ class CaffeineApp(rumps.App):
             items.extend(self._duration_items())
 
         items.append(rumps.separator)
+        show_time_item = rumps.MenuItem(
+            "Show time in menu bar", callback=self._toggle_show_time
+        )
+        show_time_item.state = self._settings.show_time
+        items.append(show_time_item)
         items.append(rumps.MenuItem("Exit", callback=self._exit))
 
         self.menu.clear()
@@ -117,6 +126,13 @@ class CaffeineApp(rumps.App):
         self._start_time = None
         self._duration = None
 
+    def _toggle_show_time(self, _=None) -> None:
+        self._settings = replace(self._settings, show_time=not self._settings.show_time)
+        save_settings(self._settings_path, self._settings)
+        if self.is_running:
+            self.title = self._bar_title()
+        self._rebuild_menu()
+
     def _exit(self, _=None):
         self._stop_process()
         rumps.quit_application()
@@ -136,7 +152,7 @@ class CaffeineApp(rumps.App):
                 self._rebuild_menu()
             return
 
-        # Always update the bar title (respects --show-time flag internally)
+        # Always update the bar title (respects the show_time setting)
         self.title = self._bar_title()
         # Always keep the menu label fresh for when the menu opens
         self._time_item.title = self._remaining_label()
