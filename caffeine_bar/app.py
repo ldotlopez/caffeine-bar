@@ -1,5 +1,6 @@
 
 import argparse
+import os
 import time
 import subprocess
 import rumps
@@ -91,7 +92,8 @@ class CaffeineApp(rumps.App):
 
     def _start(self, seconds: int):
         self._stop_process()
-        cmd = ["caffeinate", "-d", "-i", "-s"]
+        # -w ties caffeinate to this process, so it exits if the app dies.
+        cmd = ["caffeinate", "-d", "-i", "-s", "-w", str(os.getpid())]
         if seconds > 0:
             cmd += ["-t", str(seconds)]
         self._proc = subprocess.Popen(cmd)
