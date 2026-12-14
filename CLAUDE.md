@@ -15,6 +15,7 @@ make icon                        # logo.png -> assets/CaffeineBar.icns (sips + i
 make app                         # icon + PyInstaller build -> "dist/Caffeine Bar.app"
 make dmg                         # app + disk image -> dist/Caffeine-Bar-<version>.dmg
 uv run ruff check --fix && uv run ruff format   # lint + format
+uv run pytest                    # tests (tests/)
 ```
 
 ## Layout
@@ -63,17 +64,20 @@ uv run ruff check --fix && uv run ruff format   # lint + format
 
 ## Verifying changes
 
-Run ruff before committing; CI (`.github/workflows/ci.yml`) runs
-`ruff check` and `ruff format --check` on Linux with
+Run ruff and pytest before committing. CI (`.github/workflows/ci.yml`) runs
+`ruff check`, `ruff format --check` and `pytest` on Linux with
 `uv run --only-group dev`, because the project's pyobjc dependencies only
-install on macOS. There are no tests. To verify a change, run
-`uv run caffeine-bar`, use the menu (start, switch duration, cancel, exit)
+install on macOS. pytest's `pythonpath = ["."]` lets tests import the package
+from source there, so tests in `tests/` must not import rumps (directly or
+through `app.py`/`cli.py`).
+
+`tests/test_session.py` covers the pure core. Add tests there for changes to
+`session.py`. For UI changes, run `uv run caffeine-bar`, use the menu (start, switch duration, cancel, exit)
 and check that the `caffeinate` process starts and stops as expected, with
 `pgrep -fl caffeinate`. If the change touches packaging, also run `make app`
 and open the bundle. Settings changes can be tested without the GUI loop by
 building `CaffeineApp` with a scratch `settings_path` and calling its
-callbacks (`_start`, `_tick`, `_cancel`, `_toggle_show_time`) directly;
-`session.py` functions can be checked with fixed `now` values.
+callbacks (`_start`, `_tick`, `_cancel`, `_toggle_show_time`) directly.
 
 ## Releasing
 

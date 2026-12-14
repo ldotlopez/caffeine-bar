@@ -29,6 +29,7 @@ bundle = [
     "pyinstaller>=6.0",
 ]
 dev = [
+    "pytest>=9.2.0",
     "ruff>=0.17.7",
 ]
 
@@ -38,3 +39,9 @@ extend-exclude = ["build", "dist"]
 
 [tool.ruff.lint]
 extend-select = ["I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Import the package from source so tests also run with --only-group dev
+# (CI on Linux, where the macOS-only project dependencies can't install).
+pythonpath = ["."]
