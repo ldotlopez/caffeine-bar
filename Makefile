@@ -1,11 +1,23 @@
 LOGO_FILE := logo.png
 ICONSET_DIR := assets/CaffeineBar.iconset
 ICON_FILE := assets/CaffeineBar.icns
+VERSION := $(shell sed -n 's/^version = "\(.*\)"/\1/p' pyproject.toml)
+APP_BUNDLE := dist/Caffeine Bar.app
+DMG_FILE := dist/Caffeine-Bar-$(VERSION).dmg
+DMG_STAGING := build/dmg
 
-.PHONY: app icon
+.PHONY: app dmg icon
 
 app: icon
 	uv run --group bundle pyinstaller --noconfirm caffeine-bar.spec
+
+# Disk image with the app and an /Applications link for drag-and-drop install.
+dmg: app
+	rm -rf $(DMG_STAGING) "$(DMG_FILE)"
+	mkdir -p $(DMG_STAGING)
+	cp -R "$(APP_BUNDLE)" $(DMG_STAGING)/
+	ln -s /Applications $(DMG_STAGING)/Applications
+	hdiutil create -volname "Caffeine Bar" -srcfolder $(DMG_STAGING) -format UDZO -ov "$(DMG_FILE)"
 
 icon: $(LOGO_FILE)
 	mkdir -p $(ICONSET_DIR)

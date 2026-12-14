@@ -13,6 +13,7 @@ uv run caffeine-bar              # run from source (icon only)
 uv run caffeine-bar --show-time  # live countdown next to the icon
 make icon                        # logo.png -> assets/CaffeineBar.icns (sips + iconutil)
 make app                         # icon + PyInstaller build -> "dist/Caffeine Bar.app"
+make dmg                         # app + disk image -> dist/Caffeine-Bar-<version>.dmg
 uv run ruff check --fix && uv run ruff format   # lint + format
 ```
 
@@ -58,6 +59,13 @@ and check that the `caffeinate` process starts and stops as expected, with
 and open the bundle. Settings changes can be tested without the GUI loop by
 building `CaffeineApp` with a scratch `settings_path` and calling its
 callbacks directly.
+
+## Releasing
+
+1. Bump `version` in `pyproject.toml` and run `uv lock`; commit.
+2. Tag `v<version>` and push the tag. `.github/workflows/release.yml` checks
+   the tag matches the version, runs `make dmg` on a macOS runner and attaches
+   the DMG to the release (creating it with generated notes if needed).
 
 ## Gotchas
 

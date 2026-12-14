@@ -37,6 +37,12 @@ cp -r "dist/Caffeine Bar.app" /Applications/
 open "/Applications/Caffeine Bar.app"
 ```
 
+`make dmg` also packs it into `dist/Caffeine-Bar-<version>.dmg`.
+
+Pushing a `v*` tag that matches the version in `pyproject.toml` runs the
+release workflow, which builds the DMG on GitHub Actions and attaches it to the
+GitHub release for that tag.
+
 The bundle is not signed with a Developer ID or notarized, so macOS blocks it
 when it is downloaded from the internet. Right-click it and choose **Open** the
 first time.
