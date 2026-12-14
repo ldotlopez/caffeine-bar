@@ -3,6 +3,8 @@ name = "caffeine-bar"
 version = "1.0.0"
 description = "macOS status bar app to control caffeinate"
 readme = "README.md"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
 dependencies = [
     "rumps>=0.4.0",
@@ -14,7 +16,7 @@ caffeine-bar = "caffeine_bar.cli:main"
 
 [build-system]
 requires = [
-    "setuptools>=42",
+    "setuptools>=77",
     "wheel"
 ]
 build-backend = "setuptools.build_meta"

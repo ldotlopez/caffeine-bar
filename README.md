@@ -64,3 +64,7 @@ make app-dev
 - Duration overrides (restarts with new duration)
 - Cancel
 - Exit
+
+## License
+
+GPL-3.0-or-later. See [LICENSE](LICENSE).
