@@ -1,10 +1,11 @@
-
-import argparse
 import os
-import time
 import subprocess
+import time
+
 import rumps
-from .consts import DURATIONS, ICON_ON, ICON_OFF   
+
+from .consts import DURATIONS, ICON_OFF, ICON_ON
+
 
 class CaffeineApp(rumps.App):
     def __init__(self, show_time: bool = False):
@@ -25,28 +26,28 @@ class CaffeineApp(rumps.App):
     #  Helpers                                                           #
     # ------------------------------------------------------------------ #
 
-    def _remaining_label(self) -> str:
-        if self._start_time is None:
-            raise ValueError()
-        if self._duration is None:
-            raise ValueError()
-        
-        """For the static (non-live) menu item."""
+    def _seconds(self) -> int:
+        """Elapsed seconds for an indefinite session, remaining seconds otherwise."""
+        if self._start_time is None or self._duration is None:
+            raise RuntimeError("no caffeinate session is active")
+        elapsed = int(time.time() - self._start_time)
         if self._duration == 0:
-            elapsed = int(time.time() - self._start_time)
-            return f"∞  elapsed {self._fmt(elapsed)}"
-        remaining = max(0, self._duration - int(time.time() - self._start_time))
-        return f"⏱ {self._fmt(remaining)} remaining"
+            return elapsed
+        return max(0, self._duration - elapsed)
+
+    def _remaining_label(self) -> str:
+        """Text for the non-clickable time item in the menu."""
+        if self._duration == 0:
+            return f"∞  elapsed {self._fmt(self._seconds())}"
+        return f"⏱ {self._fmt(self._seconds())} remaining"
 
     def _bar_title(self) -> str:
         """Status bar title: icon only, or icon + live countdown if --show-time."""
         if not self._show_time:
             return ICON_ON
         if self._duration == 0:
-            elapsed = int(time.time() - self._start_time)
-            return f"{ICON_ON} ∞ {self._fmt(elapsed)}"
-        remaining = max(0, self._duration - int(time.time() - self._start_time))
-        return f"{ICON_ON} {self._fmt(remaining)}"
+            return f"{ICON_ON} ∞ {self._fmt(self._seconds())}"
+        return f"{ICON_ON} {self._fmt(self._seconds())}"
 
     @staticmethod
     def _fmt(seconds: int) -> str:
@@ -56,7 +57,13 @@ class CaffeineApp(rumps.App):
         m, s = divmod(seconds, 60)
         return f"{m}m {s:02d}s"
 
-    def _rebuild_menu(self):
+    def _duration_items(self) -> list[rumps.MenuItem]:
+        return [
+            rumps.MenuItem(label, callback=lambda _, secs=seconds: self._start(secs))
+            for label, seconds in DURATIONS
+        ]
+
+    def _rebuild_menu(self) -> None:
         items = []
 
         if self.is_running:
@@ -65,20 +72,12 @@ class CaffeineApp(rumps.App):
             items.append(self._time_item)
             items.append(rumps.separator)
             # 2. Duration overrides
-            for label, seconds in DURATIONS:
-                def make_cb(secs=seconds):
-                    def cb(_): self._start(secs)
-                    return cb
-                items.append(rumps.MenuItem(label, callback=make_cb()))
+            items.extend(self._duration_items())
             items.append(rumps.separator)
             # 3. Cancel
             items.append(rumps.MenuItem("Cancel", callback=self._cancel))
         else:
-            for label, seconds in DURATIONS:
-                def make_cb(secs=seconds):
-                    def cb(_): self._start(secs)
-                    return cb
-                items.append(rumps.MenuItem(label, callback=make_cb()))
+            items.extend(self._duration_items())
 
         items.append(rumps.separator)
         items.append(rumps.MenuItem("Exit", callback=self._exit))

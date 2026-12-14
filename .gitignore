@@ -4,3 +4,5 @@ build/
 caffeine_bar.egg-info/
 dist/
 logo-v1.png
+__pycache__/
+.venv/

@@ -17,22 +17,22 @@ version = "1.0.0"
 source = { editable = "." }
 dependencies = [
     { name = "rumps" },
-    { name = "setuptools" },
 ]
 
 [package.dev-dependencies]
 bundle = [
     { name = "py2app" },
+    { name = "setuptools" },
 ]
 
 [package.metadata]
-requires-dist = [
-    { name = "rumps", specifier = ">=0.4.0" },
-    { name = "setuptools", specifier = ">=58.2.0" },
-]
+requires-dist = [{ name = "rumps", specifier = ">=0.4.0" }]
 
 [package.metadata.requires-dev]
-bundle = [{ name = "py2app", specifier = ">=0.28.10" }]
+bundle = [
+    { name = "py2app", specifier = ">=0.28.10" },
+    { name = "setuptools", specifier = ">=58.2.0" },
+]
 
 [[package]]
 name = "macholib"

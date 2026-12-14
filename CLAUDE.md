@@ -59,11 +59,10 @@ and open the bundle.
   rejects.
 - **No `--show-time` in the .app.** The bundle has no way to pass flags. The
   only workaround is to edit `app_entry.py` to append the flag to `sys.argv`.
-- `cli.py` has a stale module docstring, which refers to `caffeine_bar.py` and
-  `pip install`, and unused imports. `app.py` imports `argparse` without using
-  it.
-- If `_remaining_label` is called while the app is idle, it raises
-  `ValueError`. Call it only while `is_running` is true.
+- `_seconds`, `_remaining_label` and `_bar_title` raise `RuntimeError` while
+  the app is idle. Call them only while `is_running` is true.
+- `caffeinate` runs with `-w <app pid>`, so it exits when the app dies. Keep
+  this flag; without it an indefinite session outlives a crashed app.
 
 ## Direction
 
