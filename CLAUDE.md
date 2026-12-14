@@ -13,6 +13,7 @@ uv run caffeine-bar              # run from source (icon only)
 uv run caffeine-bar --show-time  # live countdown next to the icon
 make icon                        # logo.png -> assets/CaffeineBar.icns (sips + iconutil)
 make app                         # icon + py2app alias build -> "dist/Caffeine Bar.app"
+uv run ruff check --fix && uv run ruff format   # lint + format
 ```
 
 `make app-dev` is the same as `make app`.
@@ -26,7 +27,7 @@ make app                         # icon + py2app alias build -> "dist/Caffeine B
 - `caffeine_bar/settings.py`: `Settings` (frozen dataclass) with JSON
   `load_settings`/`save_settings`. A missing or broken file gives defaults.
 - `caffeine_bar/app.py`: `CaffeineApp(rumps.App)`. It builds the menu, runs
-  `caffeinate -d -i -s [-t N]` as a subprocess, and runs a 1 s `@rumps.timer`
+  `caffeinate -d -i -s -w <pid> [-t N]` as a subprocess, and runs a 1 s `@rumps.timer`
   tick that updates the title and notices when the process has exited. The
   "Show time in menu bar" item flips `show_time` and saves it.
 - `caffeine_bar/consts.py`: `DURATIONS` (label, seconds; `0` means no limit,
@@ -48,7 +49,10 @@ make app                         # icon + py2app alias build -> "dist/Caffeine B
 
 ## Verifying changes
 
-There are no tests, linter or formatter. To verify a change, run
+Run ruff before committing; CI (`.github/workflows/ci.yml`) runs
+`ruff check` and `ruff format --check` on Linux with
+`uv run --only-group dev`, because the project's pyobjc dependencies only
+install on macOS. There are no tests. To verify a change, run
 `uv run caffeine-bar`, use the menu (start, switch duration, cancel, exit)
 and check that the `caffeinate` process starts and stops as expected, with
 `pgrep -fl caffeinate`. If the change touches packaging, also run `make app`
