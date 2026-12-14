@@ -5,7 +5,7 @@ description = "macOS status bar app to control caffeinate"
 readme = "README.md"
 license = "GPL-3.0-or-later"
 license-files = ["LICENSE"]
-requires-python = ">=3.11"
+requires-python = ">=3.13"
 dependencies = [
     "rumps>=0.4.0",
 ]
@@ -33,7 +33,7 @@ dev = [
 ]
 
 [tool.ruff]
-target-version = "py311"
+target-version = "py313"
 extend-exclude = ["build", "dist"]
 
 [tool.ruff.lint]

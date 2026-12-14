@@ -1,78 +1,49 @@
-import os
-import subprocess
+"""Menu bar UI: wires the rumps menu to the caffeinate adapter."""
+
 import time
 from dataclasses import replace
 from pathlib import Path
 
 import rumps
 
-from .consts import DURATIONS, ICON_OFF, ICON_ON
+from .caffeinate import Caffeinate
+from .consts import ICON_OFF
+from .session import DURATIONS, Duration, Session, bar_title, menu_label
 from .settings import Settings, save_settings
 
 
 class CaffeineApp(rumps.App):
-    def __init__(self, settings: Settings, settings_path: Path) -> None:
+    def __init__(
+        self, caffeinate: Caffeinate, settings: Settings, settings_path: Path
+    ) -> None:
         super().__init__(ICON_OFF, quit_button=None)
+        self._caffeinate = caffeinate
         self._settings = settings
         self._settings_path = settings_path
-        self._proc: subprocess.Popen | None = None
-        self._start_time: float | None = None
-        self._duration: int | None = None  # 0 = indefinite
+        self._session: Session | None = None
         self._time_item = rumps.MenuItem("")  # non-clickable label
         self._time_item.set_callback(None)
         self._rebuild_menu()
 
-    @property
-    def is_running(self) -> bool:
-        return self._proc is not None and self._proc.poll() is None
-
     # ------------------------------------------------------------------ #
-    #  Helpers                                                           #
+    #  Menu                                                              #
     # ------------------------------------------------------------------ #
-
-    def _seconds(self) -> int:
-        """Elapsed seconds for an indefinite session, remaining seconds otherwise."""
-        if self._start_time is None or self._duration is None:
-            raise RuntimeError("no caffeinate session is active")
-        elapsed = int(time.time() - self._start_time)
-        if self._duration == 0:
-            return elapsed
-        return max(0, self._duration - elapsed)
-
-    def _remaining_label(self) -> str:
-        """Text for the non-clickable time item in the menu."""
-        if self._duration == 0:
-            return f"∞  elapsed {self._fmt(self._seconds())}"
-        return f"⏱ {self._fmt(self._seconds())} remaining"
-
-    def _bar_title(self) -> str:
-        """Status bar title: icon only, or icon + live time if show_time is on."""
-        if not self._settings.show_time:
-            return ICON_ON
-        if self._duration == 0:
-            return f"{ICON_ON} ∞ {self._fmt(self._seconds())}"
-        return f"{ICON_ON} {self._fmt(self._seconds())}"
-
-    @staticmethod
-    def _fmt(seconds: int) -> str:
-        if seconds >= 3600:
-            h, m = divmod(seconds // 60, 60)
-            return f"{h}h {m:02d}m"
-        m, s = divmod(seconds, 60)
-        return f"{m}m {s:02d}s"
 
     def _duration_items(self) -> list[rumps.MenuItem]:
         return [
-            rumps.MenuItem(label, callback=lambda _, secs=seconds: self._start(secs))
-            for label, seconds in DURATIONS
+            rumps.MenuItem(
+                duration.label,
+                callback=lambda _sender, duration=duration: self._start(duration),
+            )
+            for duration in DURATIONS
         ]
 
     def _rebuild_menu(self) -> None:
-        items = []
+        items: list[object] = []  # MenuItems and rumps.separator
 
-        if self.is_running:
+        if self._session is not None:
             # 1. Static remaining time label (non-clickable)
-            self._time_item.title = self._remaining_label()
+            self._time_item.title = menu_label(self._session, time.time())
             items.append(self._time_item)
             items.append(rumps.separator)
             # 2. Duration overrides
@@ -94,65 +65,53 @@ class CaffeineApp(rumps.App):
         self.menu.clear()
         self.menu = items
 
+    def _refresh_title(self) -> None:
+        if self._session is None:
+            self.title = ICON_OFF
+        else:
+            self.title = bar_title(self._session, time.time(), self._settings.show_time)
+
     # ------------------------------------------------------------------ #
-    #  Actions                                                             #
+    #  Actions                                                           #
     # ------------------------------------------------------------------ #
 
-    def _start(self, seconds: int):
-        self._stop_process()
-        # -w ties caffeinate to this process, so it exits if the app dies.
-        cmd = ["caffeinate", "-d", "-i", "-s", "-w", str(os.getpid())]
-        if seconds > 0:
-            cmd += ["-t", str(seconds)]
-        self._proc = subprocess.Popen(cmd)
-        self._start_time = time.time()
-        self._duration = seconds
-        self.title = self._bar_title()
+    def _start(self, duration: Duration) -> None:
+        self._caffeinate.start(duration.seconds)
+        self._session = Session(started_at=time.time(), duration=duration)
+        self._refresh_title()
         self._rebuild_menu()
 
-    def _cancel(self, _=None):
-        self._stop_process()
-        self.title = ICON_OFF
+    def _end_session(self) -> None:
+        self._session = None
+        self._refresh_title()
         self._rebuild_menu()
 
-    def _stop_process(self):
-        if self._proc and self._proc.poll() is None:
-            self._proc.terminate()
-            try:
-                self._proc.wait(timeout=2)
-            except subprocess.TimeoutExpired:
-                self._proc.kill()
-        self._proc = None
-        self._start_time = None
-        self._duration = None
+    def _cancel(self, _sender: rumps.MenuItem | None = None) -> None:
+        self._caffeinate.stop()
+        self._end_session()
 
-    def _toggle_show_time(self, _=None) -> None:
+    def _toggle_show_time(self, _sender: rumps.MenuItem | None = None) -> None:
         self._settings = replace(self._settings, show_time=not self._settings.show_time)
         save_settings(self._settings_path, self._settings)
-        if self.is_running:
-            self.title = self._bar_title()
+        self._refresh_title()
         self._rebuild_menu()
 
-    def _exit(self, _=None):
-        self._stop_process()
+    def _exit(self, _sender: rumps.MenuItem | None = None) -> None:
+        self._caffeinate.stop()
         rumps.quit_application()
 
     # ------------------------------------------------------------------ #
-    #  Periodic tick                                                       #
+    #  Periodic tick                                                     #
     # ------------------------------------------------------------------ #
 
     @rumps.timer(1)
-    def _tick(self, _):
-        if not self.is_running:
-            if self._proc is not None:
-                self._proc = None
-                self._start_time = None
-                self._duration = None
-                self.title = ICON_OFF
-                self._rebuild_menu()
+    def _tick(self, _timer: rumps.Timer) -> None:
+        if self._session is None:
             return
-
-        # Always update the bar title (respects the show_time setting)
-        self.title = self._bar_title()
-        # Always keep the menu label fresh for when the menu opens
-        self._time_item.title = self._remaining_label()
+        if not self._caffeinate.running:
+            # caffeinate finished on its own (-t elapsed or it was killed).
+            self._end_session()
+            return
+        self._refresh_title()
+        # Keep the menu label fresh for when the menu opens
+        self._time_item.title = menu_label(self._session, time.time())

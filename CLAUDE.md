@@ -19,18 +19,26 @@ uv run ruff check --fix && uv run ruff format   # lint + format
 
 ## Layout
 
-- `caffeine_bar/cli.py`: entry point (`caffeine-bar` script). Parses
-  `--show-time`, loads settings from
-  `~/Library/Application Support/Caffeine Bar/settings.json` and runs
-  `CaffeineApp`. The flag only overrides the setting for that run.
-- `caffeine_bar/settings.py`: `Settings` (frozen dataclass) with JSON
+- `caffeine_bar/cli.py` (entry point, `caffeine-bar` script): parses
+  `--show-time`, configures logging, loads settings from
+  `~/Library/Application Support/Caffeine Bar/settings.json`, builds the
+  `Caffeinate` adapter and runs `CaffeineApp`. The flag only overrides the
+  setting for that run.
+- `caffeine_bar/session.py` (core, no I/O): `Duration` and `Session` frozen
+  dataclasses, `DURATIONS` (`seconds == 0` means indefinite), and the pure
+  text functions `format_seconds`, `menu_label` and `bar_title`. They take
+  `now` as an argument instead of reading the clock.
+- `caffeine_bar/caffeinate.py` (adapter): `Caffeinate` runs one
+  `caffeinate -d -i -s -w <pid> [-t N]` process at a time (`start`, `stop`,
+  `running`). The only module that uses `subprocess`.
+- `caffeine_bar/settings.py` (adapter): `Settings` frozen dataclass with JSON
   `load_settings`/`save_settings`. A missing or broken file gives defaults.
-- `caffeine_bar/app.py`: `CaffeineApp(rumps.App)`. It builds the menu, runs
-  `caffeinate -d -i -s -w <pid> [-t N]` as a subprocess, and runs a 1 s `@rumps.timer`
-  tick that updates the title and notices when the process has exited. The
+- `caffeine_bar/app.py` (UI): `CaffeineApp(rumps.App)` builds the menu, holds
+  the current `Session`, and runs a 1 s `@rumps.timer` tick that refreshes the
+  title and ends the session when `caffeinate` has exited. The
   "Show time in menu bar" item flips `show_time` and saves it.
-- `caffeine_bar/consts.py`: `DURATIONS` (label, seconds; `0` means no limit,
-  so `-t` is left out) and the status icons `ICON_ON` ☕ and `ICON_OFF` 💤.
+- `caffeine_bar/consts.py`: status icons `ICON_ON` ☕, `ICON_OFF` 💤 and
+  `APP_NAME`.
 - `app_entry.py`: bundle entry script that calls `cli.main()`.
 - `caffeine-bar.spec`: PyInstaller spec. It reads the version from
   `pyproject.toml` and sets `LSUIElement`, which hides the Dock icon.
@@ -40,9 +48,15 @@ uv run ruff check --fix && uv run ruff format   # lint + format
 
 ## Conventions
 
-- Keep the structure flat. The app is too small to need the core, adapters
-  and entry-point layering. Add layers only if a second consumer appears,
-  such as another UI or a library use.
+- Follow the user's global Python and architecture rules: Python 3.13+
+  (pinned to 3.13 in `.python-version` for builds), full type annotations,
+  frozen dataclasses between modules, `LOGGER = logging.getLogger(__name__)`.
+- Keep the split above: time/text logic in `session.py` stays pure and
+  testable; process and file I/O stay in the adapters; `app.py` only wires
+  rumps callbacks to them. Don't add a Protocol for `Caffeinate` until a
+  second implementation or a test double needs one.
+- Settings are app-written state, stored as JSON; not a user-edited TOML
+  config.
 - Dependencies: runtime dependencies go in `[project.dependencies]`. Bundling
   tools go in the `bundle` dependency group (`uv run --group bundle ...`).
 - Update `README.md` when flags, menu behaviour or build steps change.
@@ -58,7 +72,8 @@ and check that the `caffeinate` process starts and stops as expected, with
 `pgrep -fl caffeinate`. If the change touches packaging, also run `make app`
 and open the bundle. Settings changes can be tested without the GUI loop by
 building `CaffeineApp` with a scratch `settings_path` and calling its
-callbacks directly.
+callbacks (`_start`, `_tick`, `_cancel`, `_toggle_show_time`) directly;
+`session.py` functions can be checked with fixed `now` values.
 
 ## Releasing
 
@@ -78,8 +93,6 @@ callbacks directly.
 - The bundle is arm64 only, because the uv Python it is built from is.
 - The .app can't take command-line flags; its options must live in the menu
   and `settings.json`.
-- `_seconds`, `_remaining_label` and `_bar_title` raise `RuntimeError` while
-  the app is idle. Call them only while `is_running` is true.
 - `caffeinate` runs with `-w <app pid>`, so it exits when the app dies. Keep
   this flag; without it an indefinite session outlives a crashed app.
 
