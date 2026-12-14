@@ -12,7 +12,7 @@ jobs:
     runs-on: macos-latest # Apple Silicon
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.2 # no moving major tag upstream
 
       - name: Check tag matches project version
         run: |
