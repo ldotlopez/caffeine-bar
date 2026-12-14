@@ -31,8 +31,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           dmg="dist/Caffeine-Bar-$VERSION.dmg"
+          # Same file under a fixed name, so the website can link to
+          # releases/latest/download/Caffeine-Bar.dmg.
+          cp "$dmg" dist/Caffeine-Bar.dmg
           if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" "$dmg" --clobber
+            gh release upload "$GITHUB_REF_NAME" "$dmg" dist/Caffeine-Bar.dmg --clobber
           else
-            gh release create "$GITHUB_REF_NAME" "$dmg" --title "$GITHUB_REF_NAME" --generate-notes
+            gh release create "$GITHUB_REF_NAME" "$dmg" dist/Caffeine-Bar.dmg --title "$GITHUB_REF_NAME" --generate-notes
           fi

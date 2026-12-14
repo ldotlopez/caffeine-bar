@@ -88,7 +88,10 @@ callbacks (`_start`, `_tick`, `_cancel`, `_toggle_show_time`) directly.
 1. Bump `version` in `pyproject.toml` and run `uv lock`; commit.
 2. Tag `v<version>` and push the tag. `.github/workflows/release.yml` checks
    the tag matches the version, runs `make dmg` on a macOS runner and attaches
-   the DMG to the release (creating it with generated notes if needed).
+   the DMG to the release (creating it with generated notes if needed). It
+   uploads it twice: `Caffeine-Bar-<version>.dmg` and `Caffeine-Bar.dmg`. The
+   website's download button links to
+   `releases/latest/download/Caffeine-Bar.dmg`, so keep that fixed name.
 
 ## Gotchas
 

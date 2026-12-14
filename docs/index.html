@@ -14,10 +14,10 @@
     <h1>Caffeine Bar</h1>
     <p class="tagline">Keep your Mac awake from the menu bar.</p>
     <p class="actions">
-      <a class="button primary" href="https://github.com/ldotlopez/caffeine-bar/releases/latest">Download for macOS</a>
+      <a class="button primary" href="https://github.com/ldotlopez/caffeine-bar/releases/latest/download/Caffeine-Bar.dmg">Download for macOS</a>
       <a class="button" href="https://github.com/ldotlopez/caffeine-bar">Source on GitHub</a>
     </p>
-    <p class="fineprint">Apple Silicon · macOS 11 or later · free and open source (GPL-3.0)</p>
+    <p class="fineprint"><a id="release" href="https://github.com/ldotlopez/caffeine-bar/releases/latest">Latest release</a> · Apple Silicon · macOS 11 or later · free and open source (GPL-3.0)</p>
   </header>
 
   <main>
@@ -82,5 +82,16 @@ uv run caffeine-bar          # or: make app</code></pre>
       Written mostly with AI assistance.
     </p>
   </footer>
+  <script>
+    // Show the latest release's version; the links work without this.
+    fetch("https://api.github.com/repos/ldotlopez/caffeine-bar/releases/latest")
+      .then((response) => (response.ok ? response.json() : Promise.reject(response.status)))
+      .then((release) => {
+        const link = document.getElementById("release");
+        link.textContent = release.tag_name;
+        link.href = release.html_url;
+      })
+      .catch(() => {});
+  </script>
 </body>
 </html>
